@@ -258,6 +258,24 @@ From the 27 top-level Scopus All Science Journal Classification (ASJC) areas, 20
 *(7 rare categories with $< 50$ occurrences — `VETE`, `BUSI`, `MATH`, `HEAL`, `DECI`, `NURS`, `DENT` — were excluded to prevent extreme label starvation).*
 
 ---
+## Application Screenshots
+
+### 1. Application Overview
+![Overview Page](Screenshots/Overview%20page.png)
+
+### 2. Article Tagging Interface
+![Tagging Page](Screenshots/Tagging%20page.png)
+
+### 3. Editorial Review Queue
+![Review Page](Screenshots/Review%20page.png)
+
+### 4. Model Evaluation Dashboard
+![Evaluation Dashboard](Screenshots/Evaluation%20page%201.png)
+
+### 5. Model Performance Comparison
+![Model Performance Comparison](Screenshots/Evaluation%20page%202.png)
+
+---
 
 ## 🏆 Final Benchmark Results
 
