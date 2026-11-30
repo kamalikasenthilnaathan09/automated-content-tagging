@@ -56,3 +56,9 @@ build/
 *.sqlite
 *.sqlite3
 *.db
+
+# Local database maintenance scripts - exclude from public release
+/scripts/cleanup_approved_duplicates.py
+/scripts/restore_article_5.py
+/scripts/restore_demo_state.py
+/scripts/audit_demo_db.py
