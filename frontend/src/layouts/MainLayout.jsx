@@ -454,7 +454,7 @@ export default function MainLayout() {
             title={
               isOnline 
                 ? `Model: ${backendHealth.model_name} • Taxonomy: ${backendHealth.taxonomy_size} categories • Uptime: ${backendHealth.uptime_seconds}s` 
-                : 'FastAPI Backend is currently unreachable at http://localhost:8000/api'
+                : 'FastAPI Backend is currently unreachable'
             }
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>

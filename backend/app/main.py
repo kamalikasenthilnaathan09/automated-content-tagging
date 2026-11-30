@@ -12,9 +12,10 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncGenerator
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -24,6 +25,7 @@ from backend.app.database import init_db
 from src.models.tfidf_ovr import TfidfOvRModel
 
 MODEL_PATH = PROJECT_ROOT / "models_saved" / "tfidf_ovr_model.joblib"
+FRONTEND_DIST = PROJECT_ROOT / "frontend" / "dist"
 
 
 @asynccontextmanager
@@ -74,18 +76,20 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Configure CORS for Vite React frontend
-origins = [
+# Configure CORS for Vite React frontend and deployed origins
+default_origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
 ]
+custom_origins = os.getenv("CORS_ORIGINS", "")
+origins = default_origins + [o.strip() for o in custom_origins.split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_origin_regex=r"http://localhost:\d+",
+    allow_origin_regex=r"^https?://localhost:\d+|https://.*\.onrender\.com$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -95,9 +99,9 @@ app.add_middleware(
 app.include_router(api_router)
 
 
-@app.get("/", tags=["Root"])
-def root_status() -> dict[str, str]:
-    """Root status endpoint."""
+@app.get("/api", tags=["Root"])
+def api_root_status() -> dict[str, str]:
+    """API status and endpoint directory."""
     return {
         "service": "Persevex Content Intelligence Platform API",
         "status": "online",
@@ -106,4 +110,29 @@ def root_status() -> dict[str, str]:
         "taxonomy": "/api/taxonomy",
         "predict": "/api/predict",
         "review_queue": "/api/review-queue",
+        "articles": "/api/articles",
     }
+
+
+# Mount production React frontend build if present
+if FRONTEND_DIST.exists():
+    if (FRONTEND_DIST / "assets").exists():
+        app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
+    if (FRONTEND_DIST / "figures").exists():
+        app.mount("/figures", StaticFiles(directory=FRONTEND_DIST / "figures"), name="figures")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_spa(full_path: str):
+        """Serve compiled frontend SPA and client-side routes, bypassing API and docs."""
+        if full_path.startswith("api") or full_path in ("docs", "redoc", "openapi.json"):
+            raise HTTPException(status_code=404, detail="Not Found")
+
+        target = FRONTEND_DIST / full_path
+        if full_path and target.is_file():
+            return FileResponse(target)
+        return FileResponse(FRONTEND_DIST / "index.html")
+else:
+    @app.get("/", tags=["Root"])
+    def root_status() -> dict[str, str]:
+        """Root status endpoint when frontend build is not mounted."""
+        return api_root_status()

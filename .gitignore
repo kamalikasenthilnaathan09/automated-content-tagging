@@ -23,7 +23,8 @@ __pycache__/
 *.bin
 *.h5
 *.model
-models_saved/
+models_saved/*
+!models_saved/tfidf_ovr_model.joblib
 artifacts/
 
 # Raw Data (large/unnecessary files)
